@@ -37,26 +37,28 @@ export default function AuthPage({ onAuthSuccess }) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center bg-[#080D18] px-4 overflow-x-hidden">
+      <div className="w-full max-w-md bg-[#0F172A] border border-white/[0.06] rounded-2xl p-8 shadow-2xl">
         {/* Brand Header */}
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400">
+          <div className="p-2.5 bg-[#080D18] border border-white/[0.06] rounded-xl text-[#F1F5F9]">
             <Wallet className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">PayWise</h1>
-            <p className="text-xs text-slate-400">Atomic Wallet & Group Expense Splitting</p>
+            <h1 className="text-xl font-bold text-[#F1F5F9] tracking-tight">PayWise</h1>
+            <p className="text-xs text-[#94A3B8]">Atomic Wallet &amp; Group Expense Splitting</p>
           </div>
         </div>
 
         {/* Mode Toggle */}
-        <div className="grid grid-cols-2 bg-slate-950 p-1 rounded-xl border border-slate-800 mb-6">
+        <div className="grid grid-cols-2 bg-[#080D18] p-1 rounded-xl border border-white/[0.06] mb-6">
           <button
             type="button"
             onClick={() => { setIsLogin(true); setError(''); }}
             className={`py-2 text-sm font-medium rounded-lg transition cursor-pointer ${
-              isLogin ? 'bg-emerald-500 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
+              isLogin
+                ? 'bg-[#0F172A] text-[#F1F5F9] border border-white/[0.06] font-semibold'
+                : 'text-[#94A3B8] hover:text-[#F1F5F9]'
             }`}
           >
             Sign In
@@ -65,7 +67,9 @@ export default function AuthPage({ onAuthSuccess }) {
             type="button"
             onClick={() => { setIsLogin(false); setError(''); }}
             className={`py-2 text-sm font-medium rounded-lg transition cursor-pointer ${
-              !isLogin ? 'bg-emerald-500 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
+              !isLogin
+                ? 'bg-[#0F172A] text-[#F1F5F9] border border-white/[0.06] font-semibold'
+                : 'text-[#94A3B8] hover:text-[#F1F5F9]'
             }`}
           >
             Create Account
@@ -82,32 +86,32 @@ export default function AuthPage({ onAuthSuccess }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           {!isLogin && (
             <div>
-              <label className="block text-xs font-medium text-slate-400 mb-1.5">Full Name</label>
+              <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">Full Name</label>
               <input
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Tanishq Shukla"
-                className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3.5 py-2.5 bg-[#080D18] border border-white/[0.06] rounded-xl text-sm text-[#F1F5F9] placeholder-[#94A3B8] focus:outline-none focus:border-white/20"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">Email Address</label>
+            <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">Email Address</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="tanishq@example.com"
-              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+              className="w-full px-3.5 py-2.5 bg-[#080D18] border border-white/[0.06] rounded-xl text-sm text-[#F1F5F9] placeholder-[#94A3B8] focus:outline-none focus:border-white/20"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">Password</label>
+            <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">Password</label>
             <input
               type="password"
               required
@@ -115,14 +119,14 @@ export default function AuthPage({ onAuthSuccess }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500"
+              className="w-full px-3.5 py-2.5 bg-[#080D18] border border-white/[0.06] rounded-xl text-sm text-[#F1F5F9] placeholder-[#94A3B8] focus:outline-none focus:border-white/20"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-semibold text-sm rounded-xl transition cursor-pointer mt-2"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-[#F1F5F9] hover:bg-[#F1F5F9]/90 disabled:opacity-50 text-[#080D18] font-semibold text-sm rounded-xl transition cursor-pointer mt-2"
           >
             <span>{loading ? 'Please wait...' : isLogin ? 'Sign In to PayWise' : 'Create Wallet & Account'}</span>
             <ArrowRight className="w-4 h-4" />
