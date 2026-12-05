@@ -22,9 +22,13 @@ export default function AuthPage({ onAuthSuccess }) {
         : { fullName, email, password };
 
       const { data } = await api.post(endpoint, payload);
+      const resolvedName = data.fullName || data.name || (!isLogin ? fullName : '');
       localStorage.setItem('paywise_token', data.token);
       localStorage.setItem('paywise_email', email);
-      onAuthSuccess(email);
+      if (resolvedName) {
+        localStorage.setItem('paywise_name', resolvedName);
+      }
+      onAuthSuccess({ email, name: resolvedName });
     } catch (err) {
       setError(
         err.response?.data?.message ||

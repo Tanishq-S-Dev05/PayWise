@@ -21,4 +21,10 @@ export const generateIdempotencyKey = (prefix = 'tx') => {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
 };
 
+export const createPaymentOrder = (amount) =>
+  api.post('/payments/create-order', { amount: Number(amount) });
+
+export const verifyPayment = (payload) =>
+  api.post('/payments/verify', payload);
+
 export default api;
