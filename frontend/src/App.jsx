@@ -21,61 +21,63 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-[#080D18] text-[#F1F5F9] overflow-x-hidden">
       {/* Top Navbar */}
-      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400">
+      <header className="border-b border-white/[0.06] bg-[#0F172A]/90 backdrop-blur sticky top-0 z-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="p-2 bg-[#080D18] border border-white/[0.06] rounded-xl text-[#F1F5F9]">
               <Wallet className="w-5 h-5" />
             </div>
-            <span className="font-bold text-lg text-white tracking-tight">PayWise</span>
+            <span className="font-bold text-lg text-[#F1F5F9] tracking-tight">PayWise</span>
           </div>
 
-          {/* Tab Switcher */}
-          <nav className="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800">
+          {/* Neutral Navigation Switcher */}
+          <nav className="flex items-center bg-[#080D18] p-1 rounded-xl border border-white/[0.06]">
             <button
               onClick={() => setActiveTab('wallet')}
-              className={`flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium transition cursor-pointer ${
+              className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap ${
                 activeTab === 'wallet'
-                  ? 'bg-emerald-500 text-slate-950 font-semibold'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#0F172A] text-[#F1F5F9] border border-white/[0.06] shadow-sm'
+                  : 'text-[#94A3B8] hover:text-[#F1F5F9]'
               }`}
             >
-              <Wallet className="w-4 h-4" />
-              <span>Wallet & Razorpay</span>
+              <Wallet className="w-4 h-4 shrink-0" />
+              <span>Wallet &amp; Razorpay</span>
             </button>
 
             <button
               onClick={() => setActiveTab('groups')}
-              className={`flex items-center gap-2 px-4 py-1.5 rounded-lg text-sm font-medium transition cursor-pointer ${
+              className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap ${
                 activeTab === 'groups'
-                  ? 'bg-emerald-500 text-slate-950 font-semibold'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#0F172A] text-[#F1F5F9] border border-white/[0.06] shadow-sm'
+                  : 'text-[#94A3B8] hover:text-[#F1F5F9]'
               }`}
             >
-              <Users className="w-4 h-4" />
+              <Users className="w-4 h-4 shrink-0" />
               <span>Group Splits</span>
             </button>
           </nav>
 
           {/* User Info & Logout */}
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:inline text-xs text-slate-400">{userEmail}</span>
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="hidden md:inline text-xs text-[#94A3B8] max-w-[180px] truncate">
+              {userEmail}
+            </span>
             <button
               onClick={handleLogout}
               title="Sign Out"
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 text-xs font-medium rounded-lg transition cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#080D18] hover:bg-white/[0.04] border border-white/[0.06] text-[#94A3B8] hover:text-[#F1F5F9] text-xs font-medium rounded-lg transition cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Logout</span>
+              <span className="hidden sm:inline">Logout</span>
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         {activeTab === 'wallet' ? (
           <WalletSection userEmail={userEmail} />
         ) : (
