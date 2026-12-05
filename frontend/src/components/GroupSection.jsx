@@ -24,10 +24,10 @@ export default function GroupSection({ userEmail }) {
   const [memberEmail, setMemberEmail] = useState('');
 
   // Add expense state
-  const [expenseDesc, setExpenseDesc] = useState('');
+  const [expenseTitle, setExpenseTitle] = useState('');
   const [expenseAmount, setExpenseAmount] = useState('');
   const [splitType, setSplitType] = useState('EQUAL');
-  const [participantsInput, setParticipantsInput] = useState('');
+  const [exactSplitsInput, setExactSplitsInput] = useState('');
 
   // Status banner
   const [status, setStatus] = useState({ type: '', message: '' });
@@ -120,50 +120,40 @@ export default function GroupSection({ userEmail }) {
 
     try {
       const total = parseFloat(expenseAmount);
-      let splits = [];
+      const payload = {
+        title: expenseTitle.trim(),
+        totalAmount: total,
+        splitType,
+      };
 
-      if (splitType === 'EQUAL') {
-        const emails = participantsInput
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean);
+      if (splitType === 'EXACT') {
+        const exactSplits = {};
+        exactSplitsInput.split(',').forEach((entry) => {
+          const [email, amt] = entry.split(':').map((s) => s.trim());
+          if (email && !Number.isNaN(parseFloat(amt))) {
+            exactSplits[email] = parseFloat(amt);
+          }
+        });
 
-        if (emails.length === 0) {
-          setStatus({ type: 'error', message: 'Enter at least one participant email.' });
-          return;
-        }
-        const share = Number((total / emails.length).toFixed(2));
-        splits = emails.map((email) => ({ email, amount: share }));
-      } else {
-        // EXACT format: "tanishq@example.com:300, rahul@example.com:200"
-        splits = participantsInput
-          .split(',')
-          .map((entry) => {
-            const [email, amt] = entry.split(':').map((s) => s.trim());
-            return { email, amount: parseFloat(amt) };
-          })
-          .filter((item) => item.email && !Number.isNaN(item.amount));
-
-        if (splits.length === 0) {
+        if (Object.keys(exactSplits).length === 0) {
           setStatus({
             type: 'error',
-            message: 'Use format: email1@example.com:300, email2@example.com:200',
+            message: 'Use format: tanishq@example.com:700, rahul@example.com:300',
           });
           return;
         }
+        payload.exactSplits = exactSplits;
       }
 
-      await api.post(`/groups/${selectedGroupId}/expenses`, {
-        description: expenseDesc,
-        totalAmount: total,
-        splitType,
-        splits,
-      });
+      const { data } = await api.post(`/groups/${selectedGroupId}/expenses`, payload);
 
-      setStatus({ type: 'success', message: `Expense "${expenseDesc}" recorded!` });
-      setExpenseDesc('');
+      setStatus({
+        type: 'success',
+        message: data?.message || `Expense "${expenseTitle}" recorded!`,
+      });
+      setExpenseTitle('');
       setExpenseAmount('');
-      setParticipantsInput('');
+      setExactSplitsInput('');
       fetchBalances(selectedGroupId);
     } catch (err) {
       setStatus({
@@ -178,11 +168,10 @@ export default function GroupSection({ userEmail }) {
     setStatus({ type: '', message: '' });
 
     try {
-      await api.post(
+      const { data } = await api.post(
         `/groups/${selectedGroupId}/settle`,
         {
-          payeeEmail: toEmail,
-          amount: Number(amount),
+          payToEmail: toEmail,
         },
         {
           headers: {
@@ -192,7 +181,7 @@ export default function GroupSection({ userEmail }) {
       );
       setStatus({
         type: 'success',
-        message: `Settled ₹${amount} with ${toEmail} via PayWise Wallet!`,
+        message: data?.message || `Settled ₹${amount} with ${toEmail} via PayWise Wallet!`,
       });
       fetchBalances(selectedGroupId);
     } catch (err) {
@@ -258,7 +247,7 @@ export default function GroupSection({ userEmail }) {
               type="text"
               value={selectedGroupId}
               onChange={(e) => setSelectedGroupId(e.target.value)}
-              placeholder="Enter Group ID (e.g. 1) or create a group →"
+              placeholder="Enter Group ID or create a group →"
               className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500 mb-4"
             />
           )}
@@ -329,8 +318,8 @@ export default function GroupSection({ userEmail }) {
               <input
                 type="text"
                 required
-                value={expenseDesc}
-                onChange={(e) => setExpenseDesc(e.target.value)}
+                value={expenseTitle}
+                onChange={(e) => setExpenseTitle(e.target.value)}
                 placeholder="Dinner, Cab, Hotel..."
                 className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
               />
@@ -354,7 +343,7 @@ export default function GroupSection({ userEmail }) {
                   splitType === 'EQUAL' ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-400'
                 }`}
               >
-                Equal Split
+                Equal Split (All Members)
               </button>
               <button
                 type="button"
@@ -367,18 +356,20 @@ export default function GroupSection({ userEmail }) {
               </button>
             </div>
 
-            <input
-              type="text"
-              required
-              value={participantsInput}
-              onChange={(e) => setParticipantsInput(e.target.value)}
-              placeholder={
-                splitType === 'EQUAL'
-                  ? 'Emails: tanishq@example.com, rahul@example.com'
-                  : 'Exact: tanishq@example.com:300, rahul@example.com:200'
-              }
-              className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
-            />
+            {splitType === 'EXACT' ? (
+              <input
+                type="text"
+                required
+                value={exactSplitsInput}
+                onChange={(e) => setExactSplitsInput(e.target.value)}
+                placeholder="Exact: tanishq@example.com:700, rahul@example.com:300"
+                className="w-full px-3.5 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500"
+              />
+            ) : (
+              <p className="text-xs text-slate-400 px-1">
+                Splits equally among all current members of the selected group.
+              </p>
+            )}
 
             <button
               type="submit"
@@ -403,7 +394,7 @@ export default function GroupSection({ userEmail }) {
               {balances.map((item, idx) => {
                 const debtor = item.fromEmail || item.debtorEmail || item.from;
                 const creditor = item.toEmail || item.creditorEmail || item.to;
-                const amt = item.amount;
+                const amt = item.amountOwed ?? item.amount ?? 0;
                 const iOwe = debtor === userEmail;
 
                 return (
